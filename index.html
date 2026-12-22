@@ -92,6 +92,20 @@ h3{font-size:15px}.fraction{font-size:13px}#answer{margin-top:10px;padding:10px 
 .word.voiced[data-g]:not(.pinned){outline:0;box-shadow:1px 0 #d8eddf,-1px 0 #d8eddf;background:#d8eddf;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#3e8f79;text-decoration-thickness:1.5px}
 #vessel{transform:translate(49px,139px)}
 @media(max-width:530px){.termrow{grid-template-columns:minmax(0,1fr) max-content;gap:2px 8px;padding:8px 0}.termrow .termSpeak{width:fit-content;max-width:100%;grid-column:1;grid-row:1;padding:6px;gap:7px}.termrow .termSpeak b{font-size:18px}.termrow>span{grid-column:1;grid-row:2;padding:0 0 4px 29px;line-height:1.5;font-size:14px}.termrow>.mini{grid-column:2;grid-row:1/3;padding:8px 10px}}
+.focusbox.retrying h3,.focusbox.retrying #focusEn,.focusbox.retrying #focusEn .word,#en.retrying .word.now,#en.retrying .word.now.voiced[data-g]:not(.pinned){color:#b32c23}
+.focusbox.retrying .gold{background:#f3b5a5;border-color:#c4442e}
+.focusbox.retrying #focusEn{background:#ffede8;border-left-color:#c4442e}
+#en.retrying .word.now,#en.retrying .word.now.voiced[data-g]:not(.pinned){background:#ffdfd5;box-shadow:2px 0 #ffdfd5,-2px 0 #ffdfd5;text-decoration-color:#cc4530}
+#en:not(.retrying) .word.now.voiced[data-g]:not(.pinned){background:#fce8ad;box-shadow:2px 0 #fce8ad,-2px 0 #fce8ad}
+.tiles .tile.wrong,.tiles .tile.wrong:hover,.tiles .tile.wrong:active{color:#af3025;background:#ffede7;border-color:#db6853;box-shadow:0 2px #efbcaf;animation:missShake .36s ease-out}
+.tile.wrong kbd{color:#af3025;background:#fff6f3;border-color:#efbcaf}
+@keyframes missShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}55%{transform:translateX(-5px)}73%{transform:translateX(4px)}87%{transform:translateX(-2px)}}
+.errannounce{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.clip.startCue{color:#fff;background:#176454}.clip.mainclip .optext{white-space:nowrap}
+#lastPass{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.lastPass{color:var(--teal);font-size:13px;display:flex;justify-content:flex-start;width:100%;padding:6px 0;text-align:left}
+.lastPass strong,.lastPass b{white-space:nowrap;font-weight:600}.lastPass span{min-width:0;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--muted);font-size:14px}
+.lastPass svg{width:16px;height:16px}.pastEnglish{font:22px/1.6 Georgia;margin:12px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @supports (padding-bottom:env(safe-area-inset-bottom)){.shell{padding-bottom:max(18px,env(safe-area-inset-bottom))}}html{-webkit-text-size-adjust:100%}button{-webkit-tap-highlight-color:transparent}
 </style>
@@ -201,6 +215,7 @@ const lineNo=n=>n<82?n+1:n-81
 let r,i,d,c,ch,step,choices,tries,bad,phase,sel=-1,failed=false,nextQueue=null,queuePos=0,quizOrder=[],helped=false,seen=false
 let listening=false,autoListen=false,lastLine=0,finishedPreview=false
 let clockToast,modal='',voice=$('sound'),ctx=null,lock=null,lockedAt=0
+function hideNotice(){clearTimeout(clockToast);$('toast').classList.remove('on')}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('on');clearTimeout(clockToast);clockToast=setTimeout(()=>$('toast').classList.remove('on'),2500)}
 function chime(t=1){
  if(!state.fx||!window.AudioContext||!voice.paused)return
@@ -219,6 +234,41 @@ function joy(big=false){
 }
 function audioURL(file){return file}
 let playToken=0,playTarget=null
+let needsGesture=false,repeatCue=null,repeatTimer=0
+const warmed=new Map()
+function stopRepeat(){
+ clearTimeout(repeatTimer);repeatTimer=0;repeatCue=null
+}
+function mayRepeat(){
+ return repeatCue&&phase==='pick'&&state.auto&&bad>=0&&repeatCue.line===i&&repeatCue.group===step&&!document.hidden&&!$('overlay').open
+}
+function warmClip(){
+ if(phase!=='pick'||!state.auto||location.protocol==='file:'||navigator.connection?.saveData||!window.URL?.createObjectURL)return
+ let file=clips.files[clips.parts[i][step+1]]
+ if(!file&&!nextQueue&&i<c.end)file=clips.files[clips.parts[i+1][0]]
+ if(!file||warmed.has(file)||!file.startsWith('audio/'))return
+ warmed.set(file,null)
+ fetch(file,{cache:'force-cache'}).then(res=>{if(!res.ok)throw Error();return res.blob()}).then(blob=>{
+   if(!blob.size||!warmed.has(file))return
+   warmed.set(file,URL.createObjectURL(blob))
+   while(warmed.size>8){const first=warmed.keys().next().value,src=warmed.get(first);if(src)URL.revokeObjectURL(src);warmed.delete(first)}
+ }).catch(()=>warmed.delete(file))
+}
+function autoPart(){
+ if(phase!=='pick'||!state.auto||$('overlay').open)return
+ stopRepeat()
+ if(bad>=0)repeatCue={line:i,group:step}
+ speak('part',i,step,clips.files[clips.parts[i][step]],null,false,true)
+ warmClip()
+}
+function tryVoiceOnEntry(){
+ if(phase==='pick')autoPart()
+ else if(phase==='recall'&&state.auto)talk()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&(repeatCue||phase==='pick'&&voice.dataset.kind==='part'))hush()
+})
+window.addEventListener('pagehide',()=>{if(repeatCue||phase==='pick')hush()})
 function syncSound(){
  const b=el('#linebar [data-do="talk"]')
  const playing=!voice.paused&&!voice.ended&&!voice.error
@@ -231,11 +281,17 @@ function syncSound(){
  }
  for(const a of all('[data-do="partTalk"],[data-do="lineTalk"],[data-do="termTalk"]')){
   const op=a.dataset.do
-  const active=playing&&(op==='lineTalk'?kind==='sentence'&&a.dataset.n===n:op==='termTalk'?kind==='term'&&a.dataset.n===idx:kind==='part'&&n===String(i)&&a.dataset.n===idx)
+  const active=!!(op==='partTalk'&&repeatTimer&&mayRepeat()&&+a.dataset.n===step)||playing&&(op==='lineTalk'?kind==='sentence'&&a.dataset.n===n:op==='termTalk'?kind==='term'&&a.dataset.n===idx:kind==='part'&&n===String(i)&&a.dataset.n===idx)
   a.classList.toggle('speaking',active)
   a.setAttribute('aria-pressed',String(active))
   const use=el('use',a);if(use)use.setAttribute('href',active?'#i-stop':'#i-sound')
-  const desc=el('.optext',a);if(desc)desc.textContent=active?'停止':'听这段'
+  const desc=el('.optext',a)
+  if(desc){
+   const start=needsGesture&&state.auto&&!active
+   desc.textContent=active?'停止':start?'点此开读':'听这段'
+   a.classList.toggle('startCue',start)
+   a.setAttribute('aria-label',active?'停止当前片段朗读':start?'点此开启自动朗读':'重听当前英文片段')
+  }
  }
  for(const w of all('.voiced'))w.classList.remove('voiced')
  if(playing&&kind==='word'&&playTarget?.isConnected)playTarget.classList.add('voiced')
@@ -243,35 +299,48 @@ function syncSound(){
   all('#en [data-g="'+idx+'"]').forEach(w=>w.classList.add('voiced'))
  }
 }
-voice.onpause=voice.onplay=voice.onplaying=syncSound
+voice.onpause=voice.onplay=syncSound
+voice.onplaying=()=>{needsGesture=false;syncSound()}
 voice.onended=()=>{
  if(!voice.ended)return
+ if(mayRepeat()&&voice.dataset.kind==='part'&&+voice.dataset.n===i&&+voice.dataset.idx===step){
+  const cue=repeatCue
+  clearTimeout(repeatTimer)
+  repeatTimer=setTimeout(()=>{
+   repeatTimer=0
+   if(repeatCue===cue&&mayRepeat())autoPart()
+   else syncSound()
+  },850)
+ }
  syncSound()
  if(listening&&autoListen&&voice.dataset.kind==='sentence'&&voice.dataset.n===String(i)&&!voice.dataset.preview){
   if(i<c.end)listenLine(i+1,true)
   else{autoListen=false;finishedPreview=true;listenBar();toast('本关已听完')}
  }
 }
-function hush(){playToken++;voice.pause();try{voice.currentTime=0}catch{}playTarget=null;syncSound()}
+function hush(){stopRepeat();playToken++;voice.pause();try{voice.currentTime=0}catch{}playTarget=null;syncSound()}
 function singleMode(){
  if(listening&&autoListen){autoListen=false;listenBar()}
 }
-function speak(kind,n,idx,file,b=null,preview=false){
+function speak(kind,n,idx,file,b=null,preview=false,automatic=false){
+ if(!automatic)stopRepeat()
  const code=[kind,n,idx,preview].join('|')
  const same=voice.dataset.code===code&&!voice.error
- if(kind!=='word'&&same&&!voice.paused&&!voice.ended){hush();return}
+ if(!automatic&&kind!=='word'&&same&&!voice.paused&&!voice.ended){hush();return}
  const ticket=++playToken
  voice.pause()
  playTarget=b
  Object.assign(voice.dataset,{code,kind,n:String(n),idx:String(idx),preview:preview?'1':''})
- if(!same)voice.src=audioURL(file)
+ if(!same)voice.src=warmed.get(file)||audioURL(file)
  try{voice.currentTime=0}catch{}
  voice.defaultPlaybackRate=state.rate
  voice.playbackRate=state.rate
  voice.preservesPitch=true
  voice.play().catch(e=>{
   if(ticket!==playToken||e.name==='AbortError')return
-  singleMode();syncSound();toast('播放未开始，请检查网络后再点朗读。')
+  stopRepeat();singleMode()
+  if(automatic&&e.name==='NotAllowedError'){needsGesture=true;syncSound();return}
+  syncSound();toast('播放未开始，请检查网络后再点朗读。')
  })
  syncSound()
 }
@@ -282,6 +351,10 @@ function playWord(b){
  speak('word',i,j,clips.files[clips.words[i][j]],b)
 }
 function partTalk(g){
+ if(phase==='pick'&&g===step&&state.auto){
+  if(repeatCue||(!voice.paused&&voice.dataset.kind==='part'&&+voice.dataset.idx===g)){hush();return}
+  autoPart();return
+ }
  singleMode()
  speak('part',i,g,clips.files[clips.parts[i][g]])
 }
@@ -342,6 +415,7 @@ function eng(){
  markWords()
 }
 function markWords(){
+ $('en').classList.toggle('retrying',phase==='pick'&&bad>=0)
  all('#en .word').forEach(b=>{let g=+b.dataset.g;b.classList.toggle('now',phase==='pick'&&g===step);b.classList.toggle('done',phase==='pick'&&g<step)})
 }
 function hideTip(force=true){
@@ -375,9 +449,11 @@ function sidebar(){
  let a=d.art,art=arts[a]
  $('side').innerHTML=`${art?`<article class="card picture"><button data-do="art" data-n="${a}" aria-label="放大${art[0]}"><div class="mat pic${a}"><img alt="${art[0]}" src="data:image/jpeg;base64,${img[a]}"><span>${ic('zoom')}</span></div><div class="caption"><b>${art[0]}</b><small>${art[1]} · 原文第 ${art[2]} 页</small></div></button></article>`:''}
  <article class="card guide"><h3>${ic('flag')} 随卷一问</h3><p>${c.lead}</p><div class="source">《${books[c.book]}》 第 ${d.page} 页 · 第 ${lineNo(i)} 句</div></article>
- <div class="settings"><button data-do="auto" role="switch" aria-checked="${state.auto}"><i></i>换句自动读</button>${button('album',ic('book')+'原图册')}</div>`
+ <div class="settings"><button data-do="auto" role="switch" aria-checked="${state.auto}"><i></i>自动朗读</button>${button('album',ic('book')+'原图册')}</div>`
 }
 function enter(n,autoplay=true,redo=false){
+ hideNotice()
+ $('lastPass')?.remove()
  listening=false;autoListen=false;finishedPreview=false
  $('key').hidden=false
  hush();hideTip()
@@ -391,7 +467,7 @@ function enter(n,autoplay=true,redo=false){
  $('panel').className='card';$('layout').className=''
  showHead();toolbar();eng();sidebar();task()
  window.scrollTo({top:0,behavior:'instant'})
- if(autoplay&&state.auto)talk()
+ if(autoplay&&state.auto)tryVoiceOnEntry()
 }
 function partSave(){
  if(!nextQueue)state.partial[r+'-'+i]={step,failed,helped}
@@ -416,11 +492,11 @@ function tidy(s){return s.replace(/[，。；？！、：]$/,'')}
 function task(){
  let area=$('task')
  if(phase==='pick'){
- area.innerHTML=`<div class="focusbox ${d.chunks.length>5||d.gloss.length>33?'extended':''}"><div class="taskhead row"><h3><span class="gold"></span>翻译金色部分</h3><div class="cliprow">${partButton(step,true)}<span class="fraction">${step} / ${d.chunks.length}</span></div></div>${d.chunks.length>5||d.gloss.length>33?'<div id="focusEn" lang="en">'+segment(step)+'</div>':''}<div id="err" aria-live="polite"></div></div>
+ area.innerHTML=`<div class="focusbox ${bad>=0?'retrying':''} ${d.chunks.length>5||d.gloss.length>33?'extended':''}"><div class="taskhead row"><h3><span class="gold"></span>${bad>=0?(state.auto?'再听红色部分':'再看红色部分'):'翻译金色部分'}</h3><div class="cliprow">${partButton(step,true)}<span class="fraction">${step} / ${d.chunks.length}</span></div></div>${d.chunks.length>5||d.gloss.length>33?'<div id="focusEn" lang="en">'+segment(step)+'</div>':''}<div id="err" aria-live="polite"></div></div>
  <div id="answer" aria-live="polite">${d.chunks.slice(0,step).join('')}<span class="blank">${step?'':'按顺序拼出整句'}</span></div>
  <div class="tiles">${choices.map((g,k)=>button('choose',`<kbd>${k+1}</kbd>${tidy(d.chunks[g])}`,(g<step?'used ':g===bad?'wrong ':'')+'tile',g,g<step?'disabled':'')).join('')}</div>
  <div class="bottom">${button('prev',ic('prev')+'上一句','bare','',(nextQueue?queuePos===0:i===0)?'disabled':'')}<div class="grow"></div>${button('hint',ic('hint')+'提示','hint')}${button('skip','跳过'+ic('next'),'bare','',!nextQueue&&i===160?'disabled':'')}</div>`
- if(bad>=0)$('err').innerHTML=`<div class="err">再想想。“${tidy(d.chunks[bad])}”对应的是 <b>${segment(bad)}</b>。${tries>1?'试试提示。':''}</div>`
+ if(bad>=0)$('err').innerHTML='<span class="errannounce">这次没选对，当前片段已标红。'+(state.auto?'正在重读。':'')+'</span>'
  }else if(phase==='recall'){
  area.innerHTML=`<h3>自己翻一次</h3><p class="sub">先口头说出完整译文，也可以写下来，稍后逐块核对。</p>
  ${partsView(false)}<textarea id="draft" maxlength="800" rows="3" placeholder="在这里写下你的译文（可选）" aria-label="你的译文">${esc(state.drafts[i]||'')}</textarea>
@@ -453,20 +529,47 @@ $('task').addEventListener('pointerout',ev=>{if(ev.target.closest('.refword'))hi
 $('task').addEventListener('focusin',ev=>{if(ev.target.matches('.refword:focus-visible'))meaning(ev.target)})
 $('task').addEventListener('focusout',()=>hideTip(false))
 function finish(){
+ $('lastPass')?.remove()
  phase='result';add(state.done[r],i)
  if(failed||helped)add(state.miss,i)
  else if(nextQueue||r===1)remove(state.miss,i)
  delete state.partial[r+'-'+i];save();markWords();showHead();task()
  if(r){delete state.drafts[i];save()}
- chime(sel===2?0:2);if(sel!==2)joy(true)
+ if(r||!state.auto||nextName()!=='下一句')chime(sel===2?0:2);if(sel!==2)joy(true)
 }
 function choose(g){
- if(phase!=='pick'||g<step)return
- if(tidy(d.chunks[g])!==tidy(d.chunks[step])){recordMiss();bad=g;tries++;chime(0);task();return}
- if(voice.dataset.kind==='part'||voice.dataset.kind==='word')hush()
+ if(phase!=='pick'||g<step||g>=d.chunks.length)return
+ hideNotice();hush()
+ hideTip()
+ if(tidy(d.chunks[g])!==tidy(d.chunks[step])){
+  bad=g;tries++;recordMiss();markWords();task()
+  if(state.auto)autoPart();else chime(0)
+  return
+ }
  step++;tries=0;bad=-1
- if(step===d.chunks.length){finish();return}
- chime();joy();markWords();partSave();task()
+ if(step===d.chunks.length){
+   const previous=i
+   finish()
+   if(state.auto&&nextName()==='下一句'){
+    next()
+    if(phase==='pick')showPrevious(previous)
+   }
+   return
+ }
+ joy();markWords();partSave();task()
+ if(state.auto)autoPart();else chime()
+}
+function showPrevious(index){
+ const prev=data[index]
+ if(!prev)return
+ const summary=document.createElement('div')
+ summary.id='lastPass'
+ summary.innerHTML=button('lastPass',ic('tick')+'<strong>上句译文</strong><span>'+esc(prev.chunks.join(''))+'</span><b>查看</b>','lastPass',index)
+ $('panel').appendChild(summary)
+}
+function lastPass(n){
+ const item=data[n]
+ pop('review','上句回看',`<div class="row"><strong>${books[n<82?0:1]} · 第 ${lineNo(n)} 句</strong>${button('lineTalk',ic('sound')+' 读整句','mini',n)}</div><p class="pastEnglish" lang="en">${esc(item.en)}</p><div class="translation">${esc(item.chunks.join(''))}</div><div class="clue"><strong>译法</strong>${esc(item.tip)}</div><div class="row action">${button('savePast',state.marks.includes(n)?'已经收藏':'收藏这句','bare',n)}${button('close','继续拼译','primary')}</div>`)
 }
 function hint(){
  helped=true;recordMiss()
@@ -482,6 +585,7 @@ function next(){
  enter(i+1)
 }
 function boss(){
+ $('lastPass')?.remove()
  listening=false;autoListen=false;hush();hideTip();phase='boss';state.boss[r]=ch;save()
  let q=c.q[r];quizOrder=shuffle([1,2,3]);if(Math.random()<.32)quizOrder.reverse()
  $('linebar').innerHTML=`<div class="overline">第 ${pad(ch+1)} 关 · 过关问答</div>${button('revisit',ic('prev')+'看原文','bare')}`
@@ -520,6 +624,7 @@ function resume(play){
  if(b===ch&&missing(ch)===-1)boss()
 }
 function pop(which,title,html){
+ if(phase==='pick')hush()
  if(listening&&autoListen)pauseAll()
  hideTip();modal=which
  let dlg=$('overlay')
@@ -573,17 +678,18 @@ function showArt(n){
 }
 function help(){
  pop('help','玩法与设置',`<section class="helptext">
- <h3>第一遍 · 拼译</h3><p>找出金色底纹的英文，点选它的中文译块。跟着小船前进，拼完整句。中文和英文语序有时不同，金色部分会在句中跳转。</p>
+ <h3>第一遍 · 拼译</h3><p>听金色部分，选出对应的中文。选对就切到下一段，选错时英文标红并循环重读，可以点“停止”暂停。拼完整句后自动进入下一句，点“上句译文”可以回看。关末会停下来，等你开始答题。关闭自动朗读后，可手动控制播放和翻页。</p>
  <h3>第二遍 · 独译</h3><p>收起提示，先口头翻译或写下自己的答案，再辨析一句里的关键意思。对照整句和逐块译文，自查有没有遗漏。游戏只判辨义题，自己的译文需要自行对照。</p>
  <h3>收集印章</h3><p>每关的句子全部练完，再答对关末的问题，就能收下一枚印章。两遍各有 25 枚。可在关卡里任选文章、关卡或单句。点进一关，还能连续听本关全文并查看中英对照。</p>
  <h3>查词和听读</h3><p>悬停看词义，点一下听单词。<b class="red">红色</b>是考纲词，<b class="blue">蓝色</b>是搭配。点“听这段”只读金色部分，点“读整句”听完整英文。独译时可展开“分段听英文”。逐块对照、词表和关卡的句子列表里，也可以点小喇叭单独听。点倍速可慢听。</p>
- <div class="settings"><button data-do="auto" role="switch" aria-checked="${state.auto}"><i></i>换句自动读</button><button data-do="fx" role="switch" aria-checked="${state.fx}"><i></i>答题音效</button></div>
+ <div class="settings"><button data-do="auto" role="switch" aria-checked="${state.auto}"><i></i>自动朗读</button><button data-do="fx" role="switch" aria-checked="${state.fx}"><i></i>答题音效</button></div>
  <p class="sub">数字键选答案，空格朗读，回车继续，Esc 收起。进度保存在这台设备的当前浏览器里。换浏览器或换设备时，进度不会自动同步。</p></section>`)
 }
 function replay(k){
  close();nextQueue=null;finishedPreview=false;lastLine=state.pos[r];listenLine(titles[k].start,true)
 }
 function listenLine(n,play){
+ $('lastPass')?.remove()
  hush();hideTip();i=n;d=data[n];ch=d.ch;c=titles[ch];phase='listen';listening=true;autoListen=play;finishedPreview=false
  $('key').hidden=false;showHead();toolbar();eng();sidebar();listenBar()
  window.scrollTo({top:0,behavior:'instant'})
@@ -603,10 +709,11 @@ function pauseAll(){
  else talk()
 }
 const handlers={
- partTalk,lineTalk,termTalk,
+ partTalk,lineTalk,termTalk,lastPass,
+ savePast(n,b){add(state.marks,n);save();$('nReview').textContent=backlog().length;b.textContent='已经收藏'},
  replay,listenPrev(){listenLine(i-1,autoListen)},listenNext(){listenLine(i+1,autoListen)},pauseAll,exitReplay(){resume(false)},
  talk(){if(listening&&autoListen){autoListen=false;listenBar()}talk()},speed(){const rates=[1,.8,.65,1.15];state.rate=rates[(rates.indexOf(state.rate)+1)%rates.length];voice.playbackRate=state.rate;toolbar();save()},
- auto(){state.auto=!state.auto;all('[data-do="auto"]').forEach(b=>b.setAttribute('aria-checked',state.auto));save();toast(state.auto?'换句后自动朗读':'已关闭自动朗读')},
+ auto(){state.auto=!state.auto;all('[data-do="auto"]').forEach(b=>b.setAttribute('aria-checked',state.auto));save();if(!state.auto)hush();else if(!$('overlay').open)tryVoiceOnEntry();toast(state.auto?'已开启自动朗读':'已关闭自动朗读')},
  fx(n,b){state.fx=!state.fx;b.setAttribute('aria-checked',state.fx);save();chime()},
  mark(){if(state.marks.includes(i)){remove(state.marks,i);toast('已取消收藏')}else{add(state.marks,i);toast('已收藏到回练')}save();toolbar();showHead()},
  round(n){if(n===r&&!nextQueue&&!listening)return;state.round=n;resume(true)},
@@ -631,6 +738,7 @@ document.addEventListener('click',e=>{
  hideTip()
  const a=e.target.closest('[data-align]');if(a&&!e.target.closest('[data-do]')){setGroup(+a.dataset.align,true);return}
  let t=e.target.closest('[data-do]')
+ if(!t&&needsGesture&&phase==='pick'&&state.auto&&!$('overlay').open){autoPart();return}
  if(t&&!t.disabled){let op=t.dataset.do;if(!['talk','hint','speed','mark','auto','fx','choose','unsure'].includes(op))$('key').hidden=false
  handlers[op]?.(+t.dataset.n,t)
  if(phase==='boss'||phase==='reward')$('key').hidden=true}
@@ -647,5 +755,6 @@ document.addEventListener('keydown',e=>{
  }else if(/^[1-9]$/.test(e.key)){let b=all('.tile,.option',$('task'))[+e.key-1];if(b){e.preventDefault();b.click()}}
 })
 resume(false)
+if(phase==='pick'&&state.auto)autoPart()
 </script>
 </body></html>
