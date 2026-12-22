@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "墨渡 · 英语翻译游戏",
+  "short_name": "墨渡",
+  "lang": "zh-CN",
+  "scope": "./",
+  "start_url": "./?v=5",
+  "display": "standalone",
+  "theme_color": "#f6f4ea",
+  "background_color": "#f5f3e9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="./icon.png">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
+<meta name="ink-release" content="5">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ea">
 <title>墨渡 · 英语翻译游戏</title>
@@ -108,10 +110,47 @@ h3{font-size:15px}.fraction{font-size:13px}#answer{margin-top:10px;padding:10px 
 .lastPass svg{width:16px;height:16px}.pastEnglish{font:22px/1.6 Georgia;margin:12px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @supports (padding-bottom:env(safe-area-inset-bottom)){.shell{padding-bottom:max(18px,env(safe-area-inset-bottom))}}html{-webkit-text-size-adjust:100%}button{-webkit-tap-highlight-color:transparent}
+
+#offlineBtn{background:#e7eee2;color:#15594c;border:1px solid #ccdcca;min-height:36px;padding:6px 10px;white-space:nowrap}
+#offlineBtn.stored{color:#176554;background:#e4f1e7;border-color:#bedcc9}
+#offlineBtn svg{width:17px;height:17px}
+header button,.brand{white-space:nowrap}
+#overlay.offline{width:min(470px,94vw)}
+.offline .dhead h2{font-size:22px}
+.packinfo{border:1px solid #d7e5d5;background:#eff5e9;color:#345b4e;border-radius:14px;padding:15px 17px;font-size:14px;line-height:1.7}
+.packinfo h3{font-size:18px;color:var(--teal);margin-bottom:4px}
+.iosTip{font-size:14px;line-height:1.65;margin:16px 2px}
+.iosTip strong{font-size:15px}
+.iosTip ol{margin:5px 0;padding-left:1.55em}
+.iosTip li+li{margin-top:5px}
+.iosTip li::marker{color:var(--teal);font-weight:650}
+#packMeter{width:100%;height:8px;accent-color:var(--teal);margin-top:11px;border:0;border-radius:9px;overflow:hidden}
+#packMeter::-webkit-progress-bar{background:#d2dfce}
+#packMeter::-webkit-progress-value{background:var(--teal)}
+#packNote{margin:13px 2px 10px;color:var(--muted);font-size:14px}
+#packNote.packWarn{color:var(--red)}
+#downloadPack{width:100%;min-height:47px;font-weight:650;font-size:16px}
+#downloadPack[hidden],#packMeter[hidden]{display:none}
+#transferSlot summary{cursor:pointer;color:var(--teal);padding:12px 2px 6px}
+#transferSlot .sub{font-size:14px;line-height:1.6}
+#transferSlot button{margin-top:9px}
+#transferSlot textarea{width:100%;background:#fffefa}
+#transferSlot .primary{padding-inline:16px}
+#transferSlot [role="status"]{color:var(--teal);margin-top:8px}
+@supports (padding:env(safe-area-inset-top)){.shell{padding-top:env(safe-area-inset-top);padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right))}}
+@media(min-width:761px){.shell{padding-left:max(30px,env(safe-area-inset-left));padding-right:max(30px,env(safe-area-inset-right))}}
+@media(max-width:1020px){.brand small{display:none}.navtools{gap:0}}
+@media(min-width:761px) and (max-width:900px){nav button{padding:9px 12px}.navtools button:not(:last-child) svg{display:none}.navtools button{padding-inline:7px}}
+@media(max-width:540px){.navtools button:not(:last-child) svg{display:none}.navtools button{min-height:38px;padding:7px 8px}.navtools{gap:1px}#offlineBtn{margin-left:3px;padding:6px 9px;min-height:34px}header{gap:8px}}
+@media(max-width:375px){.navtools button{padding-inline:6px}.navtools{gap:0}#offlineBtn{padding-inline:7px}.brand{gap:4px}.packinfo{padding:12px;font-size:13px}}
+@media(max-width:340px){header{gap:4px}.brand svg{display:none}.navtools button{padding-inline:5px}}
+
+
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c6-4 8 4 15 0v10c-6 4-9-4-15 0"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/></symbol>
@@ -131,7 +170,7 @@ h3{font-size:15px}.fraction{font-size:13px}#answer{margin-top:10px;padding:10px 
 <header>
  <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#b54a32"/><g fill="none" stroke="#fff0d4" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.7" d="M19 7v21M16 10 7 24h9zm6 0v13l10-2zM7 27q12 4 26-2l-5 6-16 1z"/><path d="M12 18h4m6-3 5 1"/></g></svg><b>墨渡</b><small>英语翻译游戏</small></div>
  <nav id="rounds" aria-label="选择轮次"><button data-do="round" data-n="0">第一遍 · 拼译</button><button data-do="round" data-n="1">第二遍 · 独译</button></nav>
- <div class="navtools"><button data-do="map"><svg><use href="#i-map"/></svg>关卡</button><button data-do="review"><svg><use href="#i-again"/></svg>回练 <b id="nReview">0</b></button><button data-do="dict"><svg><use href="#i-book"/></svg>词表</button><button data-do="help" title="怎么玩" aria-label="玩法和设置"><svg><use href="#i-help"/></svg></button></div>
+ <div class="navtools"><button data-do="map"><svg><use href="#i-map"/></svg>关卡</button><button data-do="review"><svg><use href="#i-again"/></svg>回练 <b id="nReview">0</b></button><button data-do="dict"><svg><use href="#i-book"/></svg>词表</button><button type="button" data-do="offline" id="offlineBtn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-down"/></svg><span>离线包</span></button><button data-do="help" title="怎么玩" aria-label="玩法和设置"><svg><use href="#i-help"/></svg></button></div>
 </header>
 <noscript>游戏需要运行 JavaScript。请用 Safari、Chrome 或 Edge 打开此页并允许 JavaScript。</noscript>
 <section class="banner">
@@ -232,7 +271,7 @@ function joy(big=false){
  anim.onfinish=()=>chip.remove()
  }
 }
-function audioURL(file){return file}
+function audioURL(file){return savedAudio(file)||file}
 let playToken=0,playTarget=null
 let needsGesture=false,repeatCue=null,repeatTimer=0
 const warmed=new Map()
@@ -246,7 +285,7 @@ function warmClip(file=clips.files[clips.parts[i][step+1]]){
  if(phase!=='pick'||!state.auto||location.protocol==='file:'||navigator.connection?.saveData||!window.URL?.createObjectURL)return
  if(!file&&!nextQueue&&i<c.end)file=voices[i+1]
  if(!file&&nextQueue&&queuePos<nextQueue.length-1)file=voices[nextQueue[queuePos+1]]
- if(!file||warmed.has(file)||!file.startsWith('audio/'))return
+ if(!file||savedClips.has(file)||warmed.has(file)||!file.startsWith('audio/'))return
  warmed.set(file,null)
  fetch(file,{cache:'force-cache'}).then(res=>{if(!res.ok)throw Error();return res.blob()}).then(blob=>{
    if(!blob.size||!warmed.has(file))return
@@ -336,7 +375,7 @@ function singleMode(){
 function speak(kind,n,idx,file,b=null,preview=false,automatic=false){
  if(!automatic)stopRepeat()
  const code=[kind,n,idx,preview].join('|')
- const same=voice.dataset.code===code&&!voice.error
+ const same=voice.dataset.code===code&&!voice.error&&(!savedClips.has(file)||voice.src.startsWith('blob:')||voice.src.includes('?saved='))
  if(!automatic&&kind!=='word'&&same&&!voice.paused&&!voice.ended){hush();return}
  const ticket=++playToken
  needsGesture=false
@@ -348,11 +387,11 @@ function speak(kind,n,idx,file,b=null,preview=false,automatic=false){
  voice.defaultPlaybackRate=state.rate
  voice.playbackRate=state.rate
  voice.preservesPitch=true
- voice.play().catch(e=>{
+ playVoice(file,ticket).catch(e=>{
   if(ticket!==playToken||e.name==='AbortError')return
   stopRepeat();singleMode()
   if(automatic&&e.name==='NotAllowedError'){needsGesture=kind;syncSound();return}
-  syncSound();toast('播放未开始，请检查网络后再点朗读。')
+  syncSound();toast('播放未开始，请再点一次朗读。')
  })
  syncSound()
 }
@@ -721,6 +760,7 @@ function pauseAll(){
  else talk()
 }
 const handlers={
+ offline:showOffline,downloadPack:installOffline,
  partTalk,lineTalk,termTalk,lastPass,
  savePast(n,b){add(state.marks,n);save();$('nReview').textContent=backlog().length;b.textContent='已经收藏'},
  replay,listenPrev(){listenLine(i-1,autoListen)},listenNext(){listenLine(i+1,autoListen)},pauseAll,exitReplay(){resume(false)},
@@ -769,7 +809,329 @@ document.addEventListener('keydown',e=>{
  let b=el('#task .primary');if(b){e.preventDefault();b.click()}
  }else if(/^[1-9]$/.test(e.key)){let b=all('.tile,.option',$('task'))[+e.key-1];if(b){e.preventDefault();b.click()}}
 })
+function mountTransfer(){
+  const slot=$('transferSlot')
+  if(!slot)return
+  // Fixed schema. One bit per item in each set, followed by a copy-error check.
+  const sizes=[data.length,data.length,titles.length,titles.length,data.length,data.length]
+  const total=3+sizes.reduce((n,size)=>n+Math.ceil(size/8),0)+4
+  const prefix='MD1.'
+  const length=prefix.length+4*Math.ceil(total/3)
+  function check(ok){if(!ok)throw new Error('Invalid progress')}
+  function valid(n,max){return Number.isInteger(n)&&n>=0&&n<max}
+  function encode(s){
+    check(valid(s.round,2)&&Array.isArray(s.pos)&&s.pos.length===2&&s.pos.every(n=>valid(n,data.length)))
+    const bytes=[s.round,s.pos[0],s.pos[1]]
+    const groups=[s.done[0],s.done[1],s.stamps[0],s.stamps[1],s.marks,s.miss]
+    groups.forEach((items,k)=>{
+      check(Array.isArray(items)&&items.length<=sizes[k])
+      const bits=new Uint8Array(Math.ceil(sizes[k]/8))
+      for(const n of items){
+        check(valid(n,sizes[k])&&!(bits[n>>3]&(1<<(n%8))))
+        bits[n>>3]|=1<<(n%8)
+      }
+      bytes.push(...bits)
+    })
+    for(let round=0;round<2;round++){
+      for(const stamp of s.stamps[round]){
+        const level=titles[stamp]
+        for(let n=level.start;n<=level.end;n++)check(s.done[round].includes(n))
+      }
+    }
+    let a=1,b=0
+    for(const x of bytes){a=(a+x)%65521;b=(b+a)%65521}
+    bytes.push(a>>8,a&255,b>>8,b&255)
+    return prefix+btoa(String.fromCharCode(...bytes))
+  }
+  function decode(raw){
+    check(raw.length<=length+16)
+    const code=raw.trim()
+    check(code.length===length&&code.startsWith(prefix)&&/^[A-Za-z0-9+/]+={0,2}$/.test(code.slice(prefix.length)))
+    const bytes=Uint8Array.from(atob(code.slice(prefix.length)),c=>c.charCodeAt(0))
+    check(bytes.length===total)
+    let start=3
+    const sets=sizes.map(size=>{
+      const list=[]
+      for(let n=0;n<size;n++)if(bytes[start+(n>>3)]&(1<<(n%8)))list.push(n)
+      start+=Math.ceil(size/8)
+      return list
+    })
+    const incoming={round:bytes[0],pos:[bytes[1],bytes[2]],done:sets.slice(0,2),
+      stamps:sets.slice(2,4),marks:sets[4],miss:sets[5]}
+    // Canonical comparison also rejects altered padding, spare bits and checksum.
+    check(encode(incoming)===code)
+    return incoming
+  }
+  function make(tag,text,cl){
+    const node=document.createElement(tag)
+    if(cl)node.className=cl
+    if(text)node.textContent=text
+    if(tag==='button'){node.type='button';node.style.minHeight='44px'}
+    return node
+  }
+  function box(label){
+    const field=make('textarea')
+    field.rows=2
+    field.autocomplete='off'
+    field.spellcheck=false
+    field.setAttribute('autocorrect','off')
+    field.setAttribute('autocapitalize','off')
+    field.setAttribute('aria-label',label)
+    field.style.cssText='display:block;margin:8px 0;min-height:74px;padding:9px 10px;font:16px/1.4 monospace;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text'
+    return field
+  }
+  const details=make('details')
+  const heading=make('summary','迁移学习进度')
+  heading.style.cssText='min-height:44px;font-size:16px;font-weight:600'
+  details.style.cssText='border-top:1px solid #dce4d9;margin-top:12px;padding-top:4px'
+  const note=make('p','在 Safari 复制进度码，再从主屏幕打开墨渡，在这里粘贴。两边的通关记录、印章、收藏和错题会合并。导入后回到复制时的进度，草稿和设置留在原设备。','sub')
+  const copy=make('button','复制进度码','mini')
+  const manual=box('本机进度码，可长按复制')
+  manual.readOnly=true
+  manual.style.display='none'
+  const input=box('粘贴进度码')
+  input.placeholder='在这里粘贴进度码'
+  input.maxLength=length+17
+  const apply=make('button','导入进度','primary')
+  const status=make('p','','sub')
+  status.setAttribute('role','status')
+  status.style.marginBottom='0'
+  details.append(heading,note,copy,manual,input,apply,status)
+  slot.replaceChildren(details)
+  copy.onclick=async event=>{
+    event.stopPropagation()
+    let code
+    try{code=encode(state)}catch{status.textContent='无法生成进度码，本机记录未改动。';return}
+    manual.value=code
+    try{
+      await navigator.clipboard.writeText(code)
+      status.textContent='已复制进度码，可在另一端粘贴。'
+      manual.style.display='none'
+    }catch{
+      manual.style.display='block'
+      status.textContent='请在复制按钮下方长按，选中全部进度码并复制。'
+      manual.focus()
+      manual.select()
+      manual.setSelectionRange(0,code.length)
+    }
+  }
+  input.oninput=()=>{status.textContent=''}
+  apply.onclick=event=>{
+    event.stopPropagation()
+    let incoming
+    try{incoming=decode(input.value)}catch{
+      status.textContent='进度码不正确，请重新复制完整的墨渡进度码。'
+      return
+    }
+    const merge=(left,right)=>[...new Set([...left,...right])]
+    const merged={...state,round:incoming.round,pos:incoming.pos,boss:[-1,-1],
+      done:state.done.map((list,k)=>merge(list,incoming.done[k])),
+      stamps:state.stamps.map((list,k)=>merge(list,incoming.stamps[k])),
+      marks:merge(state.marks,incoming.marks),miss:merge(state.miss,incoming.miss),
+      drafts:{...state.drafts}}
+    const draft=$('draft')
+    if(draft&&phase==='recall')merged.drafts[i]=draft.value
+    try{localStorage.setItem(key,JSON.stringify(merged))}catch{
+      status.textContent='未能保存进度。请检查浏览器存储权限和剩余空间后再试。'
+      return
+    }
+    state=merged
+    queuePos=0
+    close()
+    resume(false)
+    toast('进度已合并 · 第'+(r?'二':'一')+'遍《'+books[i<82?0:1]+'》第 '+lineNo(i)+' 句')
+  }
+}
+
+const inkOffline={"version":"5","cache":"ink-ferry-audio-c3a9f25b5b4b8db9","bundles":[{"file":"offline/579bebec18ff260f.bin","sha":"579bebec18ff260ff2502b954a857998c019785e881f1d4a25621da1a456852a","size":2086285,"lengths":[41848,13636,30720,130403,26645,73508,35108,72881,38400,44669,54857,34481,35892,52036,37773,48117,244819,55954,38556,78994,86831,36205,42005,48117,30406,47647,55641,20219,80091,52663,62223,41691,69433,66299,53916,53916,49685]},{"file":"offline/7101cdb5c2eb6125.bin","sha":"7101cdb5c2eb61251af5bf2dbbc692dfc28ddaf308c78202c3d81b5a44dbddbe","size":2053373,"lengths":[38086,84950,29779,95294,73979,49685,85263,52976,75232,44512,49685,26645,31974,45453,61283,97959,41064,34325,48117,44199,72411,45296,73352,56581,53290,59402,66769,69276,69747,46080,40594,24137,54857,43885,75076,92160]},{"file":"offline/c82694084a075598.bin","sha":"c82694084a075598ce06a49972ff037618f8f7b156cb881acd5caeee34c5e287","size":2066540,"lengths":[85734,26488,45923,40281,43259,63791,68336,36362,46080,97175,79934,43102,53133,51095,102974,45139,108303,68179,51095,84010,85734,51252,72568,38870,142942,34952,75232,48117,43102,95138,53760,84480]},{"file":"offline/407e35912e5d2156.bin","sha":"407e35912e5d2156468be8119890f188f3469a2cf0ca1ad0a8c9a691890b6973","size":2057448,"lengths":[51879,120685,69120,66142,26331,50782,33698,68963,73665,113319,43259,80561,17554,87144,69433,30406,146390,110184,91846,92160,77427,94824,53133,65515,52192,60186,62850,59245,88555]},{"file":"offline/297f014aec235f10.bin","sha":"297f014aec235f10d323f735c8ca31b6bce0df8038cf95ff1585c0bd2ea2c98b","size":2093926,"lengths":[83226,69747,65201,68806,89809,59402,84950,41378,54857,24607,68650,109714,88555,45610,57051,68493,65828,59716,71941,56111,43729,93414,41848,54857,51565,50312,94511,4388,8411,4754,5668,9325,5302,7862,5668,7680,9874,4388,4388,6948,4937,6217,4937,5485,19017,18834,9325,5120,6217,6034,4754,5302,8411,6400,6948,9325,5851,6217,6034,5302,6582,7314,16274,10788,10971,7131,5668,5668,5668,6400,7314,4937]},{"file":"offline/a1ed05f85f9222fa.bin","sha":"a1ed05f85f9222fa409a3bc8ec7af066ceaf1dd38e2b001144e7236371125250","size":2092333,"lengths":[4754,6948,5668,9508,6400,6034,6034,6217,6217,9874,5485,7131,7131,7680,6217,5668,5851,5668,8228,6400,6582,5302,7131,8594,5668,5120,5302,7862,6034,10971,7497,10422,22674,11702,18285,26514,23222,18468,18834,21394,9508,6765,6217,7680,5851,9508,10788,8960,6948,7862,6400,7862,7314,6400,10605,5851,6948,8411,6400,8960,6217,7497,7680,6948,7314,7497,6948,11154,7314,28525,12251,10422,28708,4754,8045,6400,6948,8045,7314,6400,5668,6400,21394,10240,12068,5302,7314,6765,7314,5668,6034,5851,8228,8045,6400,5302,8228,5668,6217,7314,7497,6948,18468,23954,13531,23954,8411,5302,7131,6400,5851,11520,10605,10788,13531,5668,8777,5668,8045,5485,5302,5851,6582,9142,25051,10788,9142,9691,6765,7862,7680,5668,6400,7314,6400,6582,8411,6948,8960,10971,19565,12068,13714,11885,7680,6217,6034,7131,5851,6034,7680,10971,10422,10240,7862,6034,7131,7680,8411,7131,8045,7862,18285,8228,9142,13531,7680,5851,6582,7862,6582,5851,6765,5851,7314,7314,8045,9325,7680,15360,8411,8228,20662,12617,7680,6400,7131,9325,7680,9508,12251,6034,7497,7131,14080,10605,18468,6400,6034,8960,10240,6217,5668,8045,6765,8777,7862,5120,4388,5302,7497,17005,20480,13714,5302,7314,5302,7497,8045,6765,6034,4571,5120,6765,11702,8045,8594,9874,8411,7131,7131,6765,7680,7131,5302]},{"file":"offline/ffccc16b4da8ed10.bin","sha":"ffccc16b4da8ed10a0c020b067b5eb1770b6c3cf83a7fcc6005c6ce85afaad7d","size":2096917,"lengths":[4937,6948,8228,6948,11520,5485,8411,6765,8045,9691,7680,10057,8228,8777,10605,5668,5120,5668,6948,5120,7862,8594,8411,6582,33828,43702,15542,41874,18468,35108,24320,33645,21942,6034,8411,5302,6948,7680,9508,12617,7131,8411,9325,16091,19565,17737,6582,5120,5302,9325,5851,6765,7314,10971,16091,13531,9508,7314,5120,6217,9142,6765,6582,7680,7314,7862,7131,6217,7862,10971,12068,7680,23771,16091,27794,10788,6948,7680,6034,6400,9142,4754,6034,9691,11154,8411,6582,8777,6217,7862,8777,8960,6948,7314,8411,6948,10240,21942,18468,14628,28525,16274,8228,6582,5668,8045,6765,7680,6948,18834,10788,13165,8777,6582,5668,9142,16822,9508,17554,8777,6948,7497,9325,8960,8045,6217,5302,4754,6765,7680,22857,10422,17554,8045,6034,5668,10422,14628,13348,7497,7680,7680,8045,8594,7680,6034,10240,14262,9325,16091,17005,4388,8594,6217,7680,8045,7497,8777,8594,6948,7314,11520,7131,11154,14811,14994,15725,8045,7497,9142,7680,8228,7680,5302,7131,5851,6034,5668,10788,8411,7314,6765,7680,6948,7131,12982,14262,19748,28342,11520,15360,7314,7497,5485,4937,7314,6765,7314,6948,7680,23040,12251]},{"file":"offline/1d29205fecabb213.bin","sha":"1d29205fecabb213d14dbd9bb1ddda6cc9ffa0ab00c69f02e51f20e77a4534db","size":2092526,"lengths":[10057,23954,8045,6948,10422,5485,6948,6948,6400,5851,8411,13531,19748,18102,15725,22308,8411,7314,6582,6400,8045,6948,18468,14994,18834,6948,6400,5485,8960,5851,5302,7497,10422,6948,8045,7497,6034,17737,9142,15177,18834,20480,13165,6034,7131,8228,5120,6217,8228,6948,7131,6034,8411,22308,12251,10422,11702,14445,6582,7862,7131,6948,7862,8594,11337,6034,8228,9874,16640,12068,17920,15177,7131,8960,7497,7862,6582,8960,7497,6948,8777,5668,6948,15908,11154,17371,11702,14080,4937,7862,4937,7680,7680,10422,6400,11154,10057,22491,17737,8228,7680,8045,6034,9142,8228,10422,13531,10605,12251,6582,7131,8228,8411,6948,8411,10240,7131,5668,5668,7314,6217,6034,6948,8045,8228,11702,19565,12800,9142,17371,19931,12068,6948,7862,8777,8045,6948,12251,8228,7497,10240,8045,7497,9874,8411,7862,7497,8045,10422,8960,7680,8045,8045,10422,9508,7314,8777,19565,28525,11885,19382,28891,11154,6217,6948,6765,7680,7131,7131,6582,7131,6948,5851,7314,6765,8594,8777,17737,8960,16274,16274,13714,21760,8411,7314,6400,6948,7131,8960,7862,8594,10240,16640,16457,6765,12800,7680,5851,9142,6400,5302,6948,7131,6400,7131,6400,8411,6948,14262,16822]},{"file":"offline/e5849b8f16df2c71.bin","sha":"e5849b8f16df2c71d447e32875056dbb217f98df7f656269a778286e46883fc5","size":2079548,"lengths":[33280,7497,31817,7497,9325,7314,9325,6948,5668,9325,8777,8960,14080,20662,23771,6034,8228,8228,6400,7680,8594,9325,7314,6582,7497,6948,21760,23588,6582,19017,24502,6034,9874,7131,5668,6034,10605,6217,8594,22125,14445,13531,7862,7131,8411,7131,6765,8777,7497,8045,19565,12068,22125,15177,5668,7314,10240,15908,8045,8411,8045,7497,8594,11337,13897,7862,7314,6582,6765,19748,15542,17005,14262,7131,10422,7862,10057,7131,5302,5851,6034,13348,14080,18102,19200,10240,9691,6400,8411,7862,6400,6217,10971,6217,8411,6582,7131,5851,8960,6582,8960,8594,13348,22125,12434,21028,26148,23040,15542,7497,7131,6948,6765,14080,20662,12251,6034,5485,8045,6400,6217,7680,12068,8228,9142,8594,8228,10605,5851,6400,8594,6400,8594,7131,8045,15177,11702,14445,17554,7862,6582,8045,7131,6034,19748,12434,17554,6765,7131,7862,8411,6948,7862,8960,7497,8594,34377,10240,13714,9874,15908,15177,5668,8045,8228,6948,7862,9874,12434,20480,11702,9325,7314,6948,7497,6582,8594,8228,12800,29074,17554,6765,15177,13165,6948,8228,8777,8228,5668,6582,5668,9325,7314,10788,10057]},{"file":"offline/df68a13393d4f410.bin","sha":"df68a13393d4f41010715fb7a039cbd7049f1ca13a255e87c795bc75e3555f07","size":2096000,"lengths":[17737,11154,21760,8228,7314,7314,5851,9691,6765,23405,10788,14628,9874,8960,6400,7680,6582,7680,7497,6217,8594,10971,15908,17554,9325,21028,6765,6582,6948,5668,9142,8228,8960,4571,9325,14080,19748,12982,12982,13714,11702,6034,8594,6034,6034,7131,6582,6400,8045,6582,13165,16091,11702,15542,19382,13165,5668,8960,7680,6765,8228,6948,6400,12982,14262,15360,21760,10605,13165,8045,5851,9508,8777,7862,7131,12617,17371,10971,7314,8411,8045,7131,6948,6948,22857,7497,11520,7314,7680,8228,9508,10240,12982,6582,7314,7131,6765,8045,8594,5668,10788,17371,7862,11885,13165,11885,5851,6765,11520,11337,18834,14994,8777,5851,8411,7862,9325,9874,7314,7314,9874,7314,7131,12617,8777,26331,25051,9508,18651,9142,9142,11337,6034,9508,6582,6765,7680,6217,7862,7131,7131,7680,7314,6948,15725,31268,11520,22125,15725,15725,4754,8960,7131,10240,9691,8045,6948,6400,6034,22491,16457,14262,27428,24502,10788,7314,6217,5851,8411,13714,8045,12068,7862,8777,9142,7680,6217,7862,20114,17188,14262,12251,5668,5668,6765,6765,10240,15542,12617,11702,13531,9142,9691,8045,8960,6948,6217,7131,14445,8594]},{"file":"offline/8fb63d8dbe4fcd57.bin","sha":"8fb63d8dbe4fcd57425aa4b658e80ad58e98561846b3a77301ed37a6fc82b614","size":2090700,"lengths":[15177,12982,8228,5302,6034,6034,7497,6400,6765,7862,9325,14080,12800,14628,15908,12434,5668,7131,5302,7862,7314,7497,7497,6400,6948,8045,12982,18834,14262,12800,17554,10422,6582,9142,6765,19931,10605,9874,7497,8228,7314,6400,6217,8411,6948,6400,9325,13897,13897,7497,11702,6948,6948,11154,7131,7131,6217,6948,6217,8045,6034,7314,8228,5668,6948,37851,7497,17554,53211,9142,10422,7131,8228,5302,9325,8045,7314,7131,7680,5668,5668,7131,8777,6948,13165,16822,10057,25234,15360,23954,9508,6034,9325,7131,8777,17371,19017,17188,7862,4754,10422,8045,6765,6034,7497,5668,6765,16274,8228,17188,13531,14445,6765,7862,8228,9691,6400,9142,8777,17188,19748,12617,19748,7314,5485,7497,10971,6948,6582,4754,8777,8045,8411,7131,15542,19565,19748,19382,21394,12800,23405,7131,6217,5485,7497,6582,8411,6582,18468,7131,10422,23222,7862,6217,8960,11154,6217,7680,6217,8594,6948,8777,6034,6217,22674,21942,10240,26697,15542,18834,12251,5851,6400,9325,10971,7680,6765,22857,12800,14445,11885,10971,6765,19931,12251,13348,19931,5668,7862,7131,6217,5485,5668,9508,26880]},{"file":"offline/db80ab5a3469b250.bin","sha":"db80ab5a3469b250f4e8ce4fca5749a3986994a515d97ed962f86ec896901b36","size":2094183,"lengths":[18651,16822,16822,19748,7497,8960,11520,6582,6034,6582,8594,13348,14445,26331,10057,14080,23222,8960,7131,20114,9691,14445,14262,10788,7314,10240,6948,4937,6765,6400,8228,9325,19565,14080,16640,11520,25782,7131,7497,6400,8045,7314,10422,12068,10788,14628,7497,9325,5851,6765,7314,8960,7680,7131,9691,5302,8777,8045,7680,7680,8045,6948,8960,9142,6765,21942,20297,28342,17188,21394,14262,14811,16457,6400,7680,8960,9142,11154,13531,16640,6400,7497,7497,10240,8777,14080,16822,18102,15360,12800,20662,4937,7497,6582,6948,8594,13348,12068,16822,12434,6400,8594,7680,7131,6034,14994,15360,13714,11337,6765,7314,5668,7862,8777,6765,5485,8777,9142,9325,7497,6034,11520,13348,13897,28708,18102,26148,8411,5851,8228,5668,6765,9508,14445,16822,13348,6948,7314,7314,8045,6948,6582,6765,20114,16822,9508,17920,14811,25051,8594,8228,6948,8411,8045,15908,15725,7131,23405,5668,4754,6034,6034,14445,7131,7131,6400,6400,8960,8228,7862,7497,8045,33280,16457,18651,18285,28891,21028,9508,8228,6400,7497,5668,5668,7314,9325,5485]},{"file":"offline/cf6627abda834ea7.bin","sha":"cf6627abda834ea7a50ce137c429bbb8effae78244bd6f917ff117500621dcc4","size":2076805,"lengths":[7680,7314,25051,19017,14262,15725,11520,8777,8228,11885,10422,16640,11885,16274,10422,10788,5668,15542,6948,8960,5668,16822,16822,8411,19748,8594,8777,8594,10788,14811,8777,7497,7497,7497,10788,23588,7680,9142,7862,16640,10422,13531,8411,5851,6400,7131,9325,6948,18468,23040,13165,18102,10240,7131,7680,8228,6948,9508,8594,6948,6034,7680,6948,6948,12982,32914,12800,22674,13165,15725,15725,19931,7862,9325,5120,10788,23040,7862,10971,5668,4937,7314,6400,4754,6217,4205,5668,5668,4937,9691,19017,9325,34194,9325,19382,5485,6217,5302,6948,6400,8411,5485,6217,5851,5485,6765,8045,8594,8594,9325,16640,9508,11337,12982,16091,15725,6948,9691,6582,8960,8228,7497,6217,10605,27062,18285,9508,16274,8960,5302,9508,8960,9691,14811,7131,5851,4205,6034,8045,8228,8045,7131,6034,6582,8960,7862,6582,6765,7131,8045,7862,7131,6034,7862,22125,18834,30902,20845,11154,13165,26148,26880,13714,8777,8411,7862,7680,8777,8228,9142,6400,6765,7680,8228,10971,17005,26697,27611,12617,9874,23405,17188,7497,5851,7314,8045,7314,23405]},{"file":"offline/c6cb9d46548c81c8.bin","sha":"c6cb9d46548c81c8098af97382527669a67f84a1f39624da17c18b6159b86070","size":2090529,"lengths":[21942,28160,6582,30354,9142,9691,7314,6765,10057,7314,6948,7680,6582,8045,6765,8960,7314,12617,16640,15177,11885,23405,25782,8228,7680,7680,7131,6034,7680,7131,8228,14445,21760,18102,22308,26148,9874,5302,8777,6948,6582,9508,10788,7131,5851,7314,7862,9142,6034,11885,23222,8594,25051,17371,17371,14445,7314,7497,7131,15177,21942,13165,13165,5851,6582,19382,8045,33280,12251,9142,8411,6765,5485,8045,17920,13714,14994,7497,6765,5668,8411,8228,9142,14994,17005,13714,10971,10971,6034,7131,14994,14080,8777,10605,30354,8411,8777,8960,9325,19565,12434,17920,11520,9325,8777,5302,8594,8411,7680,11337,22125,17920,14262,15542,19748,10788,5668,4571,7497,5120,5668,7131,7314,5120,8411,8045,8777,20662,21211,14080,19200,24502,8228,7314,7497,8594,7131,8411,6948,7314,6765,7131,16640,10240,10788,24137,21577,8960,7497,8228,7497,7680,5851,12617,5485,10971,14811,15725,20114,7131,7497,6948,8777,7497,11702,7131,9508,31451,14080,18102,15360,8960,9508,7314,7680,9142,7862,9142,7680,7497,19382]},{"file":"offline/f931082a28d29ef9.bin","sha":"f931082a28d29ef9df9bd3298427402fca7d6c4f07e695513f2ab5a2ff7275c0","size":2094181,"lengths":[16822,16274,21577,21028,27428,8045,8594,6400,6582,7862,8411,9691,6765,21577,11520,10240,12068,16457,14628,9142,9142,8777,9142,7680,6582,7680,8411,15177,18285,18285,16274,15908,33097,6948,8228,6765,11885,7314,13531,12617,8228,6400,8045,7497,8411,7862,8228,15542,9691,12434,24685,8045,6034,6948,8411,7497,12982,12982,6400,8228,8960,8228,23405,16274,27794,5302,16822,8960,10422,9325,9508,9142,7680,7680,6765,7314,8045,8228,9508,9691,7862,12068,18651,12434,17554,28891,11702,17005,20297,6765,12068,7314,6217,7497,7131,7497,14080,14262,15725,36205,12434,11702,8594,14994,16457,19565,8594,6034,5668,17554,18834,13348,14628,6765,11702,8777,6217,6582,5668,8045,7497,8777,6400,8228,12251,19017,10240,27062,15542,9325,6217,7314,9508,7862,9508,9325,17554,17188,20297,13714,7680,8045,6765,8045,5302,7862,7131,8045,15542,10057,18468,14445,13165,9142,10971,8411,6217,8228,6400,7314,10971,19748,17737,12617,17920,17371,11520,4754,5302,10605,8960,13714,6217,11337,20297,11520,12800,7862,7131,6948,8960]},{"file":"offline/9f62b165aebf4e5e.bin","sha":"9f62b165aebf4e5ece1234b28680ea95649d5f4a812ef057bbc0d75e2ead7f6d","size":1482538,"lengths":[14628,11885,17188,11520,8960,4937,7314,9142,8411,10605,17554,11154,32914,18285,21394,8228,9508,7131,14080,12617,12068,10057,6948,7680,7314,20845,10971,8228,14994,15177,6217,7680,7862,9325,11337,10605,13165,10240,18102,18468,6948,11520,8960,7314,15177,8228,12434,19748,7131,8411,7497,6948,8411,8045,8228,6034,8228,7862,24137,9325,18102,19931,9691,21211,20480,6217,7131,10057,6765,7314,7314,10422,7862,6400,7862,7131,7497,7131,5851,6765,8045,7680,6582,6582,7497,9142,7314,8411,8045,6948,6765,7862,9142,7680,5668,6400,6582,7680,7680,8411,10788,9874,9508,8228,9508,9142,6400,7862,8228,9874,6948,6400,6217,7131,6217,9508,6034,5485,6582,4937,6948,7131,8594,8594,7314,7862,7131,8777,6948,8777,7862,7131,8045,6765,5851,6034,6217,6034,6765,9142,7497,7314,6217,6400,8045,9508,6034,8228,10605,7680,8045,7680,6400,6217,7680,8228,8228,13165]}]}
+// Clip order is shared with the online audio index. Keep each pack as one Blob,
+// then create an MP3 URL synchronously inside the user's tap on iOS.
+const savedClips=new Map(), clipIndex=[...voices,...clips.files], packStarts=[]
+const packTotal=inkOffline.bundles.reduce((total,b,k)=>{
+  packStarts[k]=k?packStarts[k-1]+inkOffline.bundles[k-1].lengths.length:0
+  return total+b.size
+},0)
+const packBase=new URL('./',location.href).href
+const shellKey='ink-ferry-shell-v'+inkOffline.version
+let savedBytes=0, packState='check', packProblem=''
+let preferRanges=false
+function savedAudio(file){
+  const clip=savedClips.get(file)
+  if(!clip)return
+  if(preferRanges&&navigator.serviceWorker.controller?.scriptURL===packBase+'sw.js')return file+'?saved='+inkOffline.version
+  if(!clip.url)clip.url=URL.createObjectURL(clip.blob.slice(clip.offset,clip.end,'audio/mpeg'))
+  return clip.url
+}
+function playVoice(file,ticket){
+  return voice.play().catch(e=>{
+    if(ticket!==playToken||!savedClips.has(file)||!voice.src.startsWith('blob:')||
+       e.name==='NotAllowedError'||e.name==='AbortError'||
+       navigator.serviceWorker.controller?.scriptURL!==packBase+'sw.js')throw e
+    // A media decoder that rejects a Blob can instead read the cached MP3
+    // as byte ranges at the regular, same-origin media address.
+    preferRanges=true
+    voice.src=savedAudio(file)
+    voice.defaultPlaybackRate=state.rate
+    voice.playbackRate=state.rate
+    return voice.play()
+  })
+}
+function inApp(){
+  return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
+}
+function showOffline(){
+  if(phase==='recall')hush()
+  pop('offline','离线学习',`<section class="pack">
+    <div class="packinfo"><h3 id="packTitle"></h3>
+    <p>25 关 · 161 句 · 99 个考纲词 · 3 张原图</p>
+    <p>含全部整句、分段和单词发音</p>
+    <progress id="packMeter" value="0" max="${packTotal}" aria-label="离线包下载进度"></progress></div>
+    ${inApp()?'':`<div class="iosTip"><strong>在 iPhone 上使用</strong>
+    <ol><li>在 Safari 点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启。</li>
+    <li>从主屏幕打开「墨渡」，在里面下载离线包。Safari 和主屏幕会分别保存数据。</li></ol></div>`}
+    <p id="packNote" role="status"></p>
+    <button type="button" id="downloadPack" class="primary" data-do="downloadPack"></button>
+    <div id="transferSlot"></div></section>`)
+  mountTransfer()
+  paintPack()
+}
+function paintPack(){
+  const ready=packState==='ready', busy=packState==='busy', checking=packState==='check'
+  const progress=Math.min(99,Math.floor(100*savedBytes/packTotal))
+  const b=$('offlineBtn')
+  const label=ready?'可离线':busy?progress+'%':'离线包'
+  b.querySelector('span').textContent=label
+  b.querySelector('use').setAttribute('href',ready?'#i-tick':'#i-down')
+  b.classList.toggle('stored',ready)
+  b.setAttribute('aria-label',label+'，离线学习和进度迁移')
+  if(!$('packNote'))return
+  const remain=Math.max(1,Math.ceil((packTotal-savedBytes)/1e6))
+  $('packTitle').textContent=ready?'已保存到本机':busy?'正在保存 · '+progress+'%':checking?'正在检查离线包':'墨渡 · 完整离线包'
+  $('packMeter').hidden=!(busy||(!ready&&savedBytes))
+  $('packMeter').value=savedBytes
+  const msg=$('packNote')
+  msg.classList.toggle('packWarn',!!packProblem)
+  msg.textContent=packProblem||(ready?
+    (inApp()?'可以断网了。以后点主屏幕的「墨渡」就能继续学习。':'当前浏览器已可离线。主屏幕版请从「墨渡」图标打开后单独下载。'):
+    busy?'下载期间请保持屏幕亮着，先别切换到其他应用。':
+    checking?'正在核对本机的课程和录音。':
+    savedBytes?'已保存 '+progress+'%，可以从上次中断处继续。':'首次下载需要联网，建议使用 Wi-Fi。')
+  const go=$('downloadPack')
+  go.hidden=ready
+  go.disabled=busy||checking||packState==='unsupported'
+  go.textContent=busy?'正在下载…':checking?'正在检查…':packState==='unsupported'?'当前环境不支持离线':savedBytes===packTotal?'重试保存课程':(savedBytes?'继续下载':'下载离线包')+' · 约 '+remain+' MB'
+}
+async function validBytes(response,pack){
+  if(!response?.ok)return
+  const bytes=await response.arrayBuffer()
+  if(bytes.byteLength!==pack.size)return
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  const sha=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+  if(sha===pack.sha)return bytes
+}
+async function fetchPack(url,pack){
+  for(let attempt=0;attempt<3;attempt++){
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),50000)
+    try{
+      const buf=await validBytes(await fetch(url,{cache:'no-store',signal:controller.signal}),pack)
+      if(!buf)throw Error('Invalid audio')
+      return buf
+    }catch(e){
+      if(navigator.onLine===false||attempt===2)throw e
+      await new Promise(resolve=>setTimeout(resolve,650*(attempt+1)))
+    }finally{clearTimeout(timeout)}
+  }
+}
+async function loadPacks(download){
+  if(!download&&!await caches.has(inkOffline.cache))return
+  const cache=await caches.open(inkOffline.cache)
+  let idx=0,failure
+  async function work(){
+    while(!failure&&idx<inkOffline.bundles.length){
+      const k=idx++, pack=inkOffline.bundles[k]
+      const url=packBase+pack.file
+      let buf=await validBytes(await cache.match(url),pack)
+      if(!buf&&download){
+        buf=await fetchPack(url,pack)
+        await cache.put(url,new Response(buf,{headers:{'Content-Type':'application/octet-stream'}}))
+        buf=await validBytes(await cache.match(url),pack)
+        if(!buf)throw Error('Storage verification failed')
+      }
+      if(!buf)continue
+      const blob=new Blob([buf],{type:'application/octet-stream'})
+      let offset=0
+      for(const [j,len] of pack.lengths.entries()){
+        const file=clipIndex[packStarts[k]+j]
+        if(!savedClips.has(file))savedClips.set(file,{blob,offset,end:offset+len})
+        offset+=len
+      }
+      savedBytes+=blob.size
+      if(download)paintPack()
+    }
+  }
+  await Promise.all([0,1,2].map(()=>work().catch(e=>{failure=e})))
+  if(failure)throw failure
+}
+async function shellReady(){
+  const reg=await navigator.serviceWorker.getRegistration(packBase)
+  if(reg?.scope!==packBase||reg.active?.state!=='activated'||!await caches.match(packBase,{cacheName:shellKey}))return false
+  return reg.active.scriptURL===packBase+'sw.js'
+}
+async function saveShell(){
+  if(await shellReady())return
+  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  if(reg.active&&!reg.installing&&!reg.waiting&&!await caches.match(packBase,{cacheName:shellKey})){
+    // Storage may have been cleared independently of the worker registration.
+    const res=await fetch(packBase+'index.html?v='+inkOffline.version,{cache:'reload'})
+    if(!res.ok||!(await res.clone().text()).includes('<meta name="ink-release" content="'+inkOffline.version+'">'))throw Error('Version mismatch')
+    await (await caches.open(shellKey)).put(packBase,res)
+  }
+  for(let n=0;n<250;n++){
+    if(await shellReady())return
+    if(!reg.installing&&!reg.waiting&&!reg.active)break
+    await new Promise(resolve=>setTimeout(resolve,160))
+  }
+  throw Error('Installation failed')
+}
+async function installOffline(){
+  if(!['idle','retry'].includes(packState))return
+  packState='busy';packProblem='';paintPack()
+  try{
+    await saveShell()
+    savedBytes=0
+    await loadPacks(true)
+    if(savedBytes!==packTotal||savedClips.size!==clipIndex.length||!await shellReady())throw Error('Incomplete')
+    packState='ready'
+    if(!$('overlay').open)toast('已保存全部课程和录音，可以离线玩了')
+  }catch(e){
+    packState='retry'
+    packProblem=e.name==='QuotaExceededError'?'设备空间不足。请腾出一些空间后重试。':
+      navigator.onLine===false?'网络已断开。重新联网后可以继续下载。':'未能保存全部内容。请检查网络和剩余空间，再点下方按钮重试。'
+  }
+  paintPack()
+}
+async function checkOffline(){
+  if(!window.isSecureContext||!('serviceWorker' in navigator)||!('caches' in window)||!window.crypto?.subtle){
+    packState='unsupported';packProblem='请在 Safari 的普通标签页打开游戏链接。'
+  }else{
+    try{
+      await loadPacks(false)
+      packState=savedBytes===packTotal&&savedClips.size===clipIndex.length&&await shellReady()?'ready':'idle'
+    }catch{
+      packState='retry';packProblem='没能读取本机离线包，请在普通窗口中联网重试。'
+    }
+  }
+  paintPack()
+}
+// Show the game immediately. Only delay the first automatic cue until saved audio
+// has been checked. Never interrupt a user who has already started playing.
 resume(false)
-if(phase==='pick'&&state.auto)tryVoiceOnEntry()
+const entryTicket=playToken
+checkOffline().finally(()=>{
+  if(playToken===entryTicket&&phase==='pick'&&state.auto&&!document.hidden)tryVoiceOnEntry()
+})
+
+
 </script>
 </body></html>
