@@ -242,10 +242,10 @@ function stopRepeat(){
 function mayRepeat(){
  return repeatCue&&phase==='pick'&&state.auto&&bad>=0&&repeatCue.line===i&&repeatCue.group===step&&!document.hidden&&!$('overlay').open
 }
-function warmClip(){
+function warmClip(file=clips.files[clips.parts[i][step+1]]){
  if(phase!=='pick'||!state.auto||location.protocol==='file:'||navigator.connection?.saveData||!window.URL?.createObjectURL)return
- let file=clips.files[clips.parts[i][step+1]]
- if(!file&&!nextQueue&&i<c.end)file=clips.files[clips.parts[i+1][0]]
+ if(!file&&!nextQueue&&i<c.end)file=voices[i+1]
+ if(!file&&nextQueue&&queuePos<nextQueue.length-1)file=voices[nextQueue[queuePos+1]]
  if(!file||warmed.has(file)||!file.startsWith('audio/'))return
  warmed.set(file,null)
  fetch(file,{cache:'force-cache'}).then(res=>{if(!res.ok)throw Error();return res.blob()}).then(blob=>{
@@ -262,8 +262,13 @@ function autoPart(){
  warmClip()
 }
 function tryVoiceOnEntry(){
- if(phase==='pick')autoPart()
- else if(phase==='recall'&&state.auto)talk()
+ if(!state.auto||$('overlay').open||!['pick','recall'].includes(phase))return
+ stopRepeat()
+ speak('sentence',i,i,voices[i],null,false,true)
+ if(phase==='pick'){
+  warmClip(clips.files[clips.parts[i][step]])
+  warmClip()
+ }
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&(repeatCue||phase==='pick'&&voice.dataset.kind==='part'))hush()
@@ -275,9 +280,15 @@ function syncSound(){
  const {kind,n,idx}=voice.dataset
  const main=playing&&kind==='sentence'&&n===String(i)&&!voice.dataset.preview
  if(b){
-  b.innerHTML=main?ic('stop')+'停止':ic('sound')+'读整句'
-  b.classList.toggle('active',main)
-  b.setAttribute('aria-label',main?'停止整句朗读':'单独朗读当前英文句子')
+  const start=needsGesture==='sentence'&&state.auto&&!playing
+  b.innerHTML=main?ic('stop')+'停止':ic('sound')+(start?'点此开读':'读整句')
+  b.classList.toggle('active',main||start)
+  b.setAttribute('aria-label',main?'停止整句朗读':start?'点击开启整句朗读':'单独朗读当前英文句子')
+  const prompt=el('#answer .blank')
+  if(prompt&&phase==='pick'&&step===0&&bad<0){
+   const label=main?'正在读整句，点卡片开始分段读':start?'先听整句，或直接点卡片拼译':'按顺序拼出整句'
+   if(prompt.textContent!==label)prompt.textContent=label
+  }
  }
  for(const a of all('[data-do="partTalk"],[data-do="lineTalk"],[data-do="termTalk"]')){
   const op=a.dataset.do
@@ -287,7 +298,7 @@ function syncSound(){
   const use=el('use',a);if(use)use.setAttribute('href',active?'#i-stop':'#i-sound')
   const desc=el('.optext',a)
   if(desc){
-   const start=needsGesture&&state.auto&&!active
+   const start=needsGesture==='part'&&state.auto&&!active
    desc.textContent=active?'停止':start?'点此开读':'听这段'
    a.classList.toggle('startCue',start)
    a.setAttribute('aria-label',active?'停止当前片段朗读':start?'点此开启自动朗读':'重听当前英文片段')
@@ -328,6 +339,7 @@ function speak(kind,n,idx,file,b=null,preview=false,automatic=false){
  const same=voice.dataset.code===code&&!voice.error
  if(!automatic&&kind!=='word'&&same&&!voice.paused&&!voice.ended){hush();return}
  const ticket=++playToken
+ needsGesture=false
  voice.pause()
  playTarget=b
  Object.assign(voice.dataset,{code,kind,n:String(n),idx:String(idx),preview:preview?'1':''})
@@ -339,7 +351,7 @@ function speak(kind,n,idx,file,b=null,preview=false,automatic=false){
  voice.play().catch(e=>{
   if(ticket!==playToken||e.name==='AbortError')return
   stopRepeat();singleMode()
-  if(automatic&&e.name==='NotAllowedError'){needsGesture=true;syncSound();return}
+  if(automatic&&e.name==='NotAllowedError'){needsGesture=kind;syncSound();return}
   syncSound();toast('播放未开始，请检查网络后再点朗读。')
  })
  syncSound()
@@ -678,7 +690,7 @@ function showArt(n){
 }
 function help(){
  pop('help','玩法与设置',`<section class="helptext">
- <h3>第一遍 · 拼译</h3><p>听金色部分，选出对应的中文。选对就切到下一段，选错时英文标红并循环重读，可以点“停止”暂停。拼完整句后自动进入下一句，点“上句译文”可以回看。关末会停下来，等你开始答题。关闭自动朗读后，可手动控制播放和翻页。</p>
+ <h3>第一遍 · 拼译</h3><p>每到新句，先听一遍完整英文。读完会等你选卡，也可以在朗读中直接点中文卡片，立即切换到分段朗读。选对就读下一段，选错时英文标红并循环重读，可以点“停止”暂停。拼完整句后自动进入下一句，点“上句译文”可以回看。关末会停下来，等你开始答题。关闭自动朗读后，可手动控制播放和翻页。</p>
  <h3>第二遍 · 独译</h3><p>收起提示，先口头翻译或写下自己的答案，再辨析一句里的关键意思。对照整句和逐块译文，自查有没有遗漏。游戏只判辨义题，自己的译文需要自行对照。</p>
  <h3>收集印章</h3><p>每关的句子全部练完，再答对关末的问题，就能收下一枚印章。两遍各有 25 枚。可在关卡里任选文章、关卡或单句。点进一关，还能连续听本关全文并查看中英对照。</p>
  <h3>查词和听读</h3><p>悬停看词义，点一下听单词。<b class="red">红色</b>是考纲词，<b class="blue">蓝色</b>是搭配。点“听这段”只读金色部分，点“读整句”听完整英文。独译时可展开“分段听英文”。逐块对照、词表和关卡的句子列表里，也可以点小喇叭单独听。点倍速可慢听。</p>
@@ -713,7 +725,7 @@ const handlers={
  savePast(n,b){add(state.marks,n);save();$('nReview').textContent=backlog().length;b.textContent='已经收藏'},
  replay,listenPrev(){listenLine(i-1,autoListen)},listenNext(){listenLine(i+1,autoListen)},pauseAll,exitReplay(){resume(false)},
  talk(){if(listening&&autoListen){autoListen=false;listenBar()}talk()},speed(){const rates=[1,.8,.65,1.15];state.rate=rates[(rates.indexOf(state.rate)+1)%rates.length];voice.playbackRate=state.rate;toolbar();save()},
- auto(){state.auto=!state.auto;all('[data-do="auto"]').forEach(b=>b.setAttribute('aria-checked',state.auto));save();if(!state.auto)hush();else if(!$('overlay').open)tryVoiceOnEntry();toast(state.auto?'已开启自动朗读':'已关闭自动朗读')},
+ auto(){state.auto=!state.auto;all('[data-do="auto"]').forEach(b=>b.setAttribute('aria-checked',state.auto));save();if(!state.auto){needsGesture=false;hush()}else if(!$('overlay').open){if(phase==='pick'&&(step>0||bad>=0))autoPart();else tryVoiceOnEntry()}toast(state.auto?'已开启自动朗读':'已关闭自动朗读')},
  fx(n,b){state.fx=!state.fx;b.setAttribute('aria-checked',state.fx);save();chime()},
  mark(){if(state.marks.includes(i)){remove(state.marks,i);toast('已取消收藏')}else{add(state.marks,i);toast('已收藏到回练')}save();toolbar();showHead()},
  round(n){if(n===r&&!nextQueue&&!listening)return;state.round=n;resume(true)},
@@ -738,7 +750,10 @@ document.addEventListener('click',e=>{
  hideTip()
  const a=e.target.closest('[data-align]');if(a&&!e.target.closest('[data-do]')){setGroup(+a.dataset.align,true);return}
  let t=e.target.closest('[data-do]')
- if(!t&&needsGesture&&phase==='pick'&&state.auto&&!$('overlay').open){autoPart();return}
+ if(!t&&needsGesture&&state.auto&&!$('overlay').open){
+  if(needsGesture==='part')autoPart();else tryVoiceOnEntry()
+  return
+ }
  if(t&&!t.disabled){let op=t.dataset.do;if(!['talk','hint','speed','mark','auto','fx','choose','unsure'].includes(op))$('key').hidden=false
  handlers[op]?.(+t.dataset.n,t)
  if(phase==='boss'||phase==='reward')$('key').hidden=true}
@@ -755,6 +770,6 @@ document.addEventListener('keydown',e=>{
  }else if(/^[1-9]$/.test(e.key)){let b=all('.tile,.option',$('task'))[+e.key-1];if(b){e.preventDefault();b.click()}}
 })
 resume(false)
-if(phase==='pick'&&state.auto)autoPart()
+if(phase==='pick'&&state.auto)tryVoiceOnEntry()
 </script>
 </body></html>
